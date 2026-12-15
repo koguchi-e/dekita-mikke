@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+module Dekita
+  # 日報から「過去の自分より成長した証拠」を見つけて言葉にする CLI
+  module Mikke
+  end
+end
