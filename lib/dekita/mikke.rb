@@ -7,3 +7,4 @@ module Dekita
 end
 
 require_relative 'mikke/collector'
+require_relative 'mikke/stats'
