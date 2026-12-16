@@ -5,3 +5,5 @@ module Dekita
   module Mikke
   end
 end
+
+require_relative 'mikke/collector'
