@@ -102,6 +102,18 @@ class CollectorTest < Minitest::Test
     assert_equal "詳しくは  を見る\n", Dekita::Mikke::Collector.sanitize("詳しくは https://example.com/a を見る\n")
   end
 
+  def test_sanitize_does_not_close_backtick_block_with_tildes
+    assert_equal "本文\n", Dekita::Mikke::Collector.sanitize("```\n~~~~~~ ← 線\nコード\n```\n本文\n")
+  end
+
+  def test_sanitize_does_not_close_with_fence_followed_by_text
+    assert_equal "本文\n", Dekita::Mikke::Collector.sanitize("```ruby\n```ruby\nコード\n```\n本文\n")
+  end
+
+  def test_sanitize_does_not_close_four_backtick_block_with_three
+    assert_equal "本文\n", Dekita::Mikke::Collector.sanitize("````\n```\n中のコード\n```\n````\n本文\n")
+  end
+
   def test_sanitize_keeps_tag_line_and_details
     body = sanitized('2612/1209.md')
 
