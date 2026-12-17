@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+require 'date'
+
+module Dekita
+  module Mikke
+    # AIの出力した引用が、同じ日の日報に書かれているかを確認する
+    class Verifier
+      def quoted?(reports, date, quote)
+        report = reports.find { |r| r.date.to_s == date }
+        return false if report.nil?
+
+        report.body.include?(quote)
+      end
+    end
+  end
+end
