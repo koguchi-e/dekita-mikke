@@ -16,6 +16,16 @@ module Dekita
       def split_verified(reports, items)
         items.partition { |item| quoted?(reports, item['date'], item['quote']) }
       end
+
+      def growth_verified?(reports, item)
+        quoted?(reports, item['before']['date'], item['before']['quote']) &&
+          quoted?(reports, item['after']['date'], item['after']['quote']) &&
+          item['before']['date'] < item['after']['date']
+      end
+
+      def split_verified_growth(reports, items)
+        items.partition { |item| growth_verified?(reports, item) }
+      end
     end
   end
 end
