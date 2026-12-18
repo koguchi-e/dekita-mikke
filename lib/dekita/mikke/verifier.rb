@@ -7,6 +7,7 @@ module Dekita
     # AIの出力した引用が、同じ日の日報に書かれているかを確認する
     class Verifier
       def quoted?(reports, date, quote)
+        quote = quote.strip
         return false if quote.empty?
 
         report = reports.find { |r| r.date.to_s == date }

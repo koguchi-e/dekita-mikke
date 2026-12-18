@@ -23,6 +23,14 @@ class VerifierTest < Minitest::Test
     refute(Dekita::Mikke::Verifier.new.quoted?(reports, '2026-12-15', ''))
   end
 
+  def test_quoted_when_quote_has_surrounding_spaces
+    assert(Dekita::Mikke::Verifier.new.quoted?(reports, '2026-12-15', " 15/20 \n"))
+  end
+
+  def test_not_quoted_when_quote_is_only_spaces
+    refute(Dekita::Mikke::Verifier.new.quoted?(reports, '2026-12-15', '   '))
+  end
+
   private
 
   def reports
