@@ -12,6 +12,10 @@ module Dekita
 
         report.body.include?(quote)
       end
+
+      def split_verified(reports, items)
+        items.partition { |item| quoted?(reports, item['date'], item['quote']) }
+      end
     end
   end
 end
