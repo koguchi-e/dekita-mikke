@@ -9,3 +9,4 @@ end
 require_relative 'mikke/collector'
 require_relative 'mikke/stats'
 require_relative 'mikke/reviewer'
+require_relative 'mikke/verifier'
