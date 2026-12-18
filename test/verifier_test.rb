@@ -19,6 +19,10 @@ class VerifierTest < Minitest::Test
     refute(Dekita::Mikke::Verifier.new.quoted?(reports, '2026-12-15', '15/20まで解けました'))
   end
 
+  def test_not_quoted_when_quote_is_empty
+    refute(Dekita::Mikke::Verifier.new.quoted?(reports, '2026-12-15', ''))
+  end
+
   private
 
   def reports
