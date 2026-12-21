@@ -9,7 +9,7 @@ module Dekita
       # 使い方の誤りや設定の不足など、メッセージを出して終了するときのエラー
       class Error < StandardError; end
 
-      USAGE = '使い方: dekita review [--month]'
+      USAGE = '使い方: dekita review'
       UNVERIFIED_NOTE = '日報と照合できなかった項目は表示していません'
 
       # env・out・err・today・reviewer は、テストで差し替えるためのもの
@@ -23,10 +23,10 @@ module Dekita
 
       # 終了コードを返す。成功なら 0、エラーなら 1
       def run(argv)
-        period = parse(argv)
-        reports = collect(period)
+        parse(argv)
+        reports = collect
         result = (@reviewer || Reviewer.new).review(reports:, stats: Stats.from(reports))
-        show(result, reports, period)
+        show(result, reports)
         0
       rescue Error, Reviewer::Error, ArgumentError => e
         @err.puts e.message
@@ -35,32 +35,31 @@ module Dekita
 
       private
 
+      # 期間を選ぶオプションは持たない。期間は collector.rb が日報の数から決める
       # argv は変更しないよう、複製してから読む
       def parse(argv)
         args = argv.dup
-        month = false
-        OptionParser.new { |opts| opts.on('--month') { month = true } }.parse!(args)
+        OptionParser.new.parse!(args)
         raise Error, USAGE unless args == ['review']
-
-        month ? :month : :week
       rescue OptionParser::ParseError => e
         raise Error, "知らないオプションです: #{e.args.join(' ')}\n#{USAGE}"
       end
 
-      def collect(period)
+      def collect
         root = @env.fetch('DEKITA_REPORTS_DIR', '').strip
         raise Error, '環境変数 DEKITA_REPORTS_DIR に、日報フォルダの場所を設定してください' if root.empty?
 
-        reports = Collector.new(root: File.expand_path(root)).collect(today: @today, period:)
-        raise Error, 'この期間の日報が見つかりませんでした' if reports.empty?
+        reports = Collector.new(root: File.expand_path(root)).collect(today: @today)
+        raise Error, '日報が見つかりませんでした' if reports.empty?
 
         reports
       end
 
-      def show(result, reports, period)
+      # さかのぼったときは1か月より長くなるので、見出しに期間を書かない
+      def show(result, reports)
         verified, any_unverified = verify(result, reports)
 
-        section(period == :month ? '🌱 今月の成長' : '🌱 今週の成長', verified['growth'].map { |item| growth_lines(item) })
+        section('🌱 成長', verified['growth'].map { |item| growth_lines(item) })
         section('👏 褒めポイント', verified['praise'].map { |item| item_lines(item) })
         section('🙏 感謝できる出来事', verified['gratitude'].map { |item| item_lines(item) })
         @out.puts UNVERIFIED_NOTE if any_unverified

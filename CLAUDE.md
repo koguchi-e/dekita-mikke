@@ -10,7 +10,7 @@
 
 - テスト: `bundle exec rake test`
 - Lint: `bundle exec rubocop`
-- 実行: `bundle exec exe/dekita review`（直近7日） / `--month`（直近1か月）
+- 実行: `bundle exec exe/dekita review`（直近1か月。日報が5件未満なら、新しいほうから5件までさかのぼる）
 
 ## 構成
 

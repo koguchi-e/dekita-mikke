@@ -6,7 +6,7 @@ class StatsTest < Minitest::Test
   FIXTURES = File.expand_path('fixtures', __dir__)
 
   def test_counts_days_for_one_week
-    reports = Dekita::Mikke::Collector.new(root: FIXTURES).collect(today: Date.new(2026, 12, 14), period: :week)
+    reports = Dekita::Mikke::Collector.new(root: FIXTURES).collect(today: Date.new(2026, 12, 14))
 
     assert_equal 6, Dekita::Mikke::Stats.from(reports).days
   end
