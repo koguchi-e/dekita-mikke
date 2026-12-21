@@ -23,7 +23,7 @@ class CliTest < Minitest::Test
   def test_shows_only_verified_items
     out = run_cli(result('growth' => [GROWTH], 'praise' => [PRAISE, PARAPHRASED]))
 
-    assert_includes out, "🌱 今週の成長\n\n  日報の読み込みから照合へ進んでいます。\n    前：「開発（日報の読み込み）」（12/8）\n"
+    assert_includes out, "🌱 成長\n\n  日報の読み込みから照合へ進んでいます。\n    前：「開発（日報の読み込み）」（12/8）\n"
     assert_includes out, "👏 褒めポイント\n\n  照合の実装に取り組みました。\n    「開発（照合の実装）」（12/14）\n"
     refute_includes out, '言い換えた項目'
   end
@@ -40,21 +40,19 @@ class CliTest < Minitest::Test
     refute_includes out, '🙏'
   end
 
-  def test_month_option_changes_growth_heading
-    assert_includes run_cli(result('growth' => [GROWTH]), argv: %w[review --month]), '🌱 今月の成長'
-  end
-
   def test_fails_without_reports_dir
     assert_failure(/DEKITA_REPORTS_DIR/, env: {})
   end
 
-  def test_fails_when_no_reports_in_period
+  # test/fixtures の日報は、どれも 2026-01-01 より後の日付
+  def test_fails_when_no_reports_until_today
     assert_failure(/日報が見つかりませんでした/, today: Date.new(2026, 1, 1))
   end
 
   def test_fails_with_unknown_command_or_option
     assert_failure(/使い方/, argv: %w[hello])
-    assert_failure(/知らないオプション/, argv: %w[review --year])
+    assert_failure(/知らないオプション/, argv: %w[review --week])
+    assert_failure(/知らないオプション/, argv: %w[review --month])
   end
 
   def test_fails_with_reviewer_error_message

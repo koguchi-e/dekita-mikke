@@ -7,8 +7,11 @@ module Dekita
     # 1日分の日報。body は AI に送らない部分を除いた本文
     Report = Data.define(:date, :body)
 
-    # 指定した期間の日報（root/YYMM/MMDD.md）を集め、AI に送らない部分を除く
+    # 日報（YYMM/MMDD.md）を集め、AI に送らない部分を除く
     class Collector
+      # 「前」と「今」を比べるのに必要な日報の数。直近1か月にこれより少なければ、古い日報をさかのぼる
+      MIN_REPORTS = 5
+      REPORT_GLOB = '**/[0-9][0-9][0-9][0-9]/[0-9][0-9][0-9][0-9].md'
       FENCE = /\A\s*(`{3,}|~{3,})/
       IMPRESSION_HEADING = /\A#\s+感想\s*\z/
       LINK = /\[([^\]]*)\]\([^)]*\)/
@@ -55,28 +58,33 @@ module Dekita
         @root = root
       end
 
-      # period は :week（今日を含む7日）か :month（今日を含む1か月）
-      def collect(today: Date.today, period: :week)
-        date_range(today, period).filter_map do |date|
-          path = path_for(date)
-          next unless File.exist?(path)
-
-          Report.new(date:, body: self.class.sanitize(File.read(path, encoding: 'UTF-8')))
-        end
+      # 今日を含む1か月の日報を、日付順に返す。
+      # その1か月に MIN_REPORTS 件より少なければ、それより前の日報もさかのぼり、新しいほうから MIN_REPORTS 件を返す
+      def collect(today: Date.today)
+        reports = report_paths.select { |date, _path| date <= today }.sort_by(&:first)
+        month = reports.select { |date, _path| date > today.prev_month }
+        chosen = month.size >= MIN_REPORTS ? month : reports.last(MIN_REPORTS)
+        chosen.map { |date, path| Report.new(date:, body: self.class.sanitize(File.read(path, encoding: 'UTF-8'))) }
       end
 
       private
 
-      def date_range(today, period)
-        case period
-        when :week then (today - 6)..today
-        when :month then (today.prev_month + 1)..today
-        else raise ArgumentError, "period は :week か :month を指定してください: #{period.inspect}"
-        end
+      # 日報フォルダの中を深さに関係なく探す（old/ などに移した日報も見つけるため）。
+      # 同じ日付の日報が2か所にあれば、最初に見つかった1つだけを使う
+      def report_paths
+        Dir.glob(REPORT_GLOB, base: @root).sort.filter_map do |relative|
+          date = date_from(relative)
+          [date, File.join(@root, relative)] if date
+        end.uniq(&:first)
       end
 
-      def path_for(date)
-        File.join(@root, date.strftime('%y%m'), date.strftime('%m%d.md'))
+      # "old/2609/0930.md" → 2026-09-30。日付として正しくない名前や、フォルダとファイルで月が違うものは nil
+      def date_from(relative)
+        yymm, mmdd = relative.delete_suffix('.md').split('/').last(2)
+        date = Date.new(2000 + yymm[0, 2].to_i, mmdd[0, 2].to_i, mmdd[2, 2].to_i)
+        date if yymm[2, 2] == mmdd[0, 2]
+      rescue Date::Error
+        nil
       end
     end
   end
